@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { entrar, Sessao } from '../api/login';
 import { Botao } from '../componentes/Botao';
@@ -15,6 +15,8 @@ export function TelaLogin({ aoEntrar }: TelaLoginProps) {
   const [senha, setSenha] = useState('');
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
+  // ALTERAÇÃO 1: controla se a senha aparece em texto ou em bolinhas.
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   async function tocarEntrar() {
     if (!usuario.trim() || !senha) {
@@ -45,7 +47,18 @@ export function TelaLogin({ aoEntrar }: TelaLoginProps) {
         autoCapitalize="none"
         autoCorrect={false}
       />
-      <Campo rotulo="Senha" value={senha} onChangeText={setSenha} secureTextEntry />
+      <Campo
+        rotulo="Senha"
+        value={senha}
+        onChangeText={setSenha}
+        secureTextEntry={!mostrarSenha}
+      />
+      {/* ALTERAÇÃO 1: link que alterna entre mostrar e ocultar a senha. */}
+      <Pressable onPress={() => setMostrarSenha(!mostrarSenha)} style={styles.alternar}>
+        <Text style={styles.alternarTexto}>
+          {mostrarSenha ? '🙈 Ocultar senha' : '👁 Mostrar senha'}
+        </Text>
+      </Pressable>
 
       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
 
@@ -77,5 +90,15 @@ const styles = StyleSheet.create({
     color: '#DC2626',
     marginBottom: 12,
     textAlign: 'center',
+  },
+  alternar: {
+    alignSelf: 'flex-end',
+    marginTop: -6,
+    marginBottom: 16,
+  },
+  alternarTexto: {
+    color: '#14A5C4',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 });
