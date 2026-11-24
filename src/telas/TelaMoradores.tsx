@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { cadastrarMorador, DadosMorador, MORADOR_VAZIO } from '../api/cadastrarMorador';
 import { editarMorador } from '../api/editarMorador';
@@ -25,6 +25,13 @@ export function TelaMoradores({ sessao, unidade }: TelaMoradoresProps) {
   const [cadastrando, setCadastrando] = useState(false);
   const [editando, setEditando] = useState<Morador | null>(null);
   const [inativando, setInativando] = useState<Morador | null>(null);
+  // ALTERAÇÃO 2: texto digitado na busca. Filtra a lista sem chamar a API de novo.
+  const [busca, setBusca] = useState('');
+
+  const termo = busca.trim().toLowerCase();
+  const filtrados = termo
+    ? moradores.filter((morador) => morador.nome.toLowerCase().includes(termo))
+    : moradores;
 
   async function carregar() {
     setCarregando(true);
@@ -74,8 +81,23 @@ export function TelaMoradores({ sessao, unidade }: TelaMoradoresProps) {
       />
       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
 
+      {/* ALTERAÇÃO 2: campo de busca e contador de moradores. */}
+      <TextInput
+        style={styles.busca}
+        value={busca}
+        onChangeText={setBusca}
+        placeholder="🔍 Buscar morador pelo nome"
+        placeholderTextColor="#94A3B8"
+        autoCorrect={false}
+      />
+      <Text style={styles.contador}>
+        {termo
+          ? `${filtrados.length} de ${moradores.length} morador(es) encontrados`
+          : `${moradores.length} morador(es) ativo(s) na unidade`}
+      </Text>
+
       <FlatList
-        data={moradores}
+        data={filtrados}
         keyExtractor={(morador) => morador.id}
         refreshing={carregando}
         onRefresh={carregar}
@@ -106,7 +128,9 @@ export function TelaMoradores({ sessao, unidade }: TelaMoradoresProps) {
         ListEmptyComponent={
           carregando ? undefined : (
             <Text style={styles.vazio}>
-              Nenhum outro morador ativo em {nomeDaUnidade(unidade)}.
+              {termo
+                ? `Nenhum morador com "${busca.trim()}" no nome.`
+                : `Nenhum outro morador ativo em ${nomeDaUnidade(unidade)}.`}
             </Text>
           )
         }
@@ -163,7 +187,25 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   lista: {
-    paddingTop: 12,
+    paddingTop: 4,
+  },
+  busca: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#CBD5E1',
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+    color: '#0F1B33',
+    marginTop: 12,
+  },
+  contador: {
+    color: '#64748B',
+    fontSize: 13,
+    fontWeight: 'bold',
+    marginTop: 8,
+    marginBottom: 4,
   },
   cartao: {
     backgroundColor: '#FFFFFF',
