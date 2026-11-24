@@ -4,7 +4,7 @@ import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { DadosMorador } from '../api/cadastrarMorador';
 import { nomeDaUnidade, Unidade } from '../api/unidade';
 import { mensagemDe } from '../servicos/http';
-import { somenteDigitos } from '../utils/formatar';
+import { mascaraCpf, mascaraTelefone, somenteDigitos } from '../utils/formatar';
 import { Botao } from './Botao';
 import { Campo } from './Campo';
 
@@ -57,7 +57,9 @@ export function FormularioMorador(props: FormularioMoradorProps) {
         <Campo
           rotulo="CPF"
           value={dados.cpf}
-          onChangeText={(v) => alterar('cpf', v)}
+          // ALTERAÇÃO 3: os pontos e o traço aparecem sozinhos.
+          onChangeText={(v) => alterar('cpf', mascaraCpf(v))}
+          maxLength={14}
           keyboardType="number-pad"
           placeholder="000.000.000-00"
         />
@@ -71,7 +73,9 @@ export function FormularioMorador(props: FormularioMoradorProps) {
         <Campo
           rotulo="Telefone"
           value={dados.telefone}
-          onChangeText={(v) => alterar('telefone', v)}
+          // ALTERAÇÃO 3: parênteses do DDD e traço aparecem sozinhos.
+          onChangeText={(v) => alterar('telefone', mascaraTelefone(v))}
+          maxLength={15}
           keyboardType="phone-pad"
           placeholder="(16) 3333-4444"
           editable={!telefoneTravado}
